@@ -1,0 +1,259 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mystery Game</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#090b10;color:white;font-family:Arial,sans-serif}
+header{padding:18px 6%;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #292d36}
+.logo{font-size:24px;font-weight:bold;color:#ed3948}
+.logo span{color:white}
+main{max-width:1050px;margin:auto;padding:25px 18px}
+.screen{display:none}
+.screen.active{display:block}
+.hero{padding:40px 28px;min-height:320px;border:1px solid #52232c;border-radius:18px;background:linear-gradient(110deg,#100d12,#301019,#11131a);display:flex;flex-direction:column;justify-content:center}
+.red{color:#ef4552;font-size:13px}
+h1{font-size:40px;margin:14px 0}
+p{color:#bbb;line-height:1.8}
+button{border:0;border-radius:9px;padding:13px 20px;font-size:15px;font-weight:bold;cursor:pointer}
+.primary{background:#d52e3c;color:white}
+.secondary{background:#252a34;color:white;border:1px solid #414653}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.card{background:#141821;border:1px solid #2b303b;border-radius:14px;padding:22px;margin:15px 0}
+.cards{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.section-title{margin-top:30px}
+.icon{font-size:27px}
+label{display:block;color:#ccc;font-size:14px;margin-top:15px}
+input,select{width:100%;padding:13px;margin-top:8px;background:#10141d;color:white;border:1px solid #414653;border-radius:8px;font-size:15px}
+.role-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:15px 0}
+.role{background:#10141d;border:1px solid #303643;border-radius:9px;padding:12px;display:flex;justify-content:space-between;align-items:center}
+.role input{width:65px;margin:0;padding:8px}
+.notice{font-size:13px;color:#aaa}
+.back{margin-bottom:12px}
+.timer{font-size:38px;color:#f04450;text-align:center;margin:20px}
+.result{text-align:center;padding:30px 10px}
+.result h1{color:#ef4552}
+footer{text-align:center;color:#777;padding:25px;font-size:12px}
+@media(max-width:600px){h1{font-size:30px}.cards,.role-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+ <div class="logo">MYSTERY <span>GAME</span></div>
+ <div style="color:#aaa;font-size:12px">كل سر وراءه حقيقة</div>
+</header>
+
+<main>
+
+<section id="home" class="screen active">
+ <div class="hero">
+  <div class="red">ملف القضية رقم 001</div>
+  <h1>جريمة في القصر</h1>
+  <p>جريمة غامضة هزّت القصر. الجميع مشتبه به، وكل شخص يخفي سراً. هل تستطيع اكتشاف القاتل؟</p>
+  <div class="actions">
+   <button class="primary" onclick="show('create')">＋ إنشاء غرفة</button>
+   <button class="secondary" onclick="show('join')">الانضمام إلى غرفة</button>
+  </div>
+ </div>
+ <h2 class="section-title">اكتشف أسرار اللعبة</h2>
+ <div class="cards">
+  <div class="card"><div class="icon">🕵️</div><h3>التحقيق</h3><p>اجمع الأدلة واكتشف الأسرار.</p></div>
+  <div class="card"><div class="icon">🎭</div><h3>أدوار سرية</h3><p>لكل لاعب دور ومعلومات مختلفة.</p></div>
+  <div class="card"><div class="icon">⚖️</div><h3>المحاكمة</h3><p>ناقشوا الأدلة وصوّتوا سراً.</p></div>
+  <div class="card"><div class="icon">🏆</div><h3>النقاط</h3><p>اجمع النقاط وارفع مستواك.</p></div>
+ </div>
+</section>
+
+<section id="create" class="screen">
+ <button class="secondary back" onclick="show('home')">← رجوع</button>
+ <div class="card">
+  <div class="red">إعداد غرفة جديدة</div>
+  <h2>إنشاء غرفة اللعب</h2>
+  <label>اسم الغرفة</label>
+  <input id="roomName" placeholder="مثلاً: جريمة القصر">
+  <label>اسم المضيف</label>
+  <input id="hostName" placeholder="اسمك">
+  <label>عدد اللاعبين</label>
+  <select id="playerCount">
+   <option value="5">5 لاعبين</option>
+   <option value="6">6 لاعبين</option>
+   <option value="7">7 لاعبين</option>
+   <option value="8">8 لاعبين</option>
+   <option value="10">10 لاعبين</option>
+   <option value="12">12 لاعباً</option>
+   <option value="15">15 لاعباً</option>
+  </select>
+  <label>مدة القضية</label>
+  <select id="caseTime">
+   <option value="15">15 دقيقة</option>
+   <option value="30" selected>30 دقيقة</option>
+   <option value="45">45 دقيقة</option>
+   <option value="60">ساعة كاملة</option>
+  </select>
+
+  <h3>اختيار الأدوار</h3>
+  <p class="notice">حدد عدد كل دور. يجب أن يكون مجموع الأدوار مساوياً لعدد اللاعبين.</p>
+  <div class="role-grid">
+   <div class="role">🔪 القاتل <input type="number" id="killer" value="1" min="0"></div>
+   <div class="role">🕵️ المحقق <input type="number" id="detective" value="1" min="0"></div>
+   <div class="role">⚖️ المحامي <input type="number" id="lawyer" value="1" min="0"></div>
+   <div class="role">👨‍⚖️ القاضي <input type="number" id="judge" value="1" min="0"></div>
+   <div class="role">🩺 الطبيب <input type="number" id="doctor" value="1" min="0"></div>
+   <div class="role">👁️ الشاهد <input type="number" id="witness" value="0" min="0"></div>
+   <div class="role">👤 المواطن <input type="number" id="citizen" value="0" min="0"></div>
+  </div>
+  <p id="roleTotal" class="notice">مجموع الأدوار: 4</p>
+  <button class="primary" onclick="createRoom()">إنشاء الغرفة</button>
+  <p id="createMessage" class="notice"></p>
+ </div>
+</section>
+
+<section id="join" class="screen">
+ <button class="secondary back" onclick="show('home')">← رجوع</button>
+ <div class="card">
+  <h2>الانضمام إلى غرفة</h2>
+  <label>اسم اللاعب</label>
+  <input id="joinName" placeholder="اسمك">
+  <label>رمز الغرفة</label>
+  <input id="roomCode" placeholder="أدخل رمز الغرفة">
+  <button class="primary" onclick="joinRoom()">انضمام</button>
+  <p id="joinMessage" class="notice"></p>
+ </div>
+</section>
+
+<section id="lobby" class="screen">
+ <div class="card">
+  <div class="red">غرفة الانتظار</div>
+  <h2 id="lobbyTitle">غرفة اللعبة</h2>
+  <p>رمز الغرفة: <strong id="showCode"></strong></p>
+  <p>المضيف: <span id="showHost"></span></p>
+  <p>عدد اللاعبين المطلوب: <span id="showCount"></span></p>
+  <p>مدة القضية: <span id="showTime"></span></p>
+  <p class="notice">هذه غرفة تجريبية على جهازك فقط. لم يتم تفعيل الاتصال باللاعبين الآخرين بعد.</p>
+  <button class="primary" onclick="startGame()">ابدأ تجربة القضية</button>
+ </div>
+</section>
+
+<section id="game" class="screen">
+ <div class="card result">
+  <div class="red">ملف القضية رقم 001</div>
+  <h2>التحقيق جارٍ...</h2>
+  <p>الوقت المتبقي</p>
+  <div id="timer" class="timer">30:00</div>
+  <p>اجمع الأدلة وحاول اكتشاف القاتل قبل انتهاء الوقت.</p>
+  <button class="secondary" onclick="finishTrial()">الانتقال إلى التصويت</button>
+ </div>
+</section>
+
+<section id="result" class="screen">
+ <div class="card result">
+  <div class="red">النتيجة النهائية للقضية</div>
+  <h1 id="resultTitle">انتهت القضية</h1>
+  <h2 id="resultName"></h2>
+  <p id="resultText"></p>
+  <button class="primary" onclick="show('home')">العودة للرئيسية</button>
+ </div>
+</section>
+
+</main>
+<footer>MYSTERY GAME © 2026</footer>
+
+<script>
+let settings={};
+let countdown=null;
+let secondsLeft=0;
+
+const roles=['killer','detective','lawyer','judge','doctor','witness','citizen'];
+
+function show(id){
+ document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+ document.getElementById(id).classList.add('active');
+}
+
+function getRoleTotal(){
+ return roles.reduce((sum,id)=>sum+Math.max(0,Number(document.getElementById(id).value)||0),0);
+}
+
+function updateTotal(){
+ document.getElementById('roleTotal').textContent='مجموع الأدوار: '+getRoleTotal();
+}
+roles.forEach(id=>document.getElementById(id).addEventListener('input',updateTotal));
+
+function createRoom(){
+ const name=document.getElementById('roomName').value.trim();
+ const host=document.getElementById('hostName').value.trim();
+ const count=Number(document.getElementById('playerCount').value);
+ const total=getRoleTotal();
+ const msg=document.getElementById('createMessage');
+
+ if(!name||!host){msg.textContent='اكتب اسم الغرفة واسم المضيف.';return;}
+ if(total!==count){msg.textContent='مجموع الأدوار لازم يساوي عدد اللاعبين ('+count+').';return;}
+
+ settings={
+  name,host,count,
+  minutes:Number(document.getElementById('caseTime').value),
+  roleCounts:Object.fromEntries(roles.map(id=>[id,Number(document.getElementById(id).value)||0]))
+ };
+ settings.code=Math.random().toString(36).substring(2,8).toUpperCase();
+
+ document.getElementById('lobbyTitle').textContent=settings.name;
+ document.getElementById('showCode').textContent=settings.code;
+ document.getElementById('showHost').textContent=settings.host;
+ document.getElementById('showCount').textContent=settings.count;
+ document.getElementById('showTime').textContent=settings.minutes+' دقيقة';
+ show('lobby');
+}
+
+function joinRoom(){
+ const name=document.getElementById('joinName').value.trim();
+ const code=document.getElementById('roomCode').value.trim();
+ document.getElementById('joinMessage').textContent=
+ !name||!code?'اكتب اسمك ورمز الغرفة.':
+ 'الانضمام الجماعي سيتم تفعيله بعد ربط قاعدة البيانات.';
+}
+
+function startGame(){
+ if(!settings.minutes)return;
+ secondsLeft=settings.minutes*60;
+ show('game');
+ updateTimer();
+ clearInterval(countdown);
+ countdown=setInterval(()=>{
+  secondsLeft--;
+  updateTimer();
+  if(secondsLeft<=0){
+   clearInterval(countdown);
+   killerWins();
+  }
+ },1000);
+}
+
+function updateTimer(){
+ const m=Math.floor(secondsLeft/60).toString().padStart(2,'0');
+ const s=(secondsLeft%60).toString().padStart(2,'0');
+ document.getElementById('timer').textContent=m+':'+s;
+}
+
+function killerWins(){
+ clearInterval(countdown);
+ document.getElementById('resultTitle').textContent='🔪 القاتل هرب!';
+ document.getElementById('resultName').textContent='انتهى الوقت!';
+ document.getElementById('resultText').textContent=
+ 'لم يتم التصويت وكشف القاتل قبل انتهاء الوقت. القاتل يفوز بهذه القضية!';
+ show('result');
+}
+
+function finishTrial(){
+ clearInterval(countdown);
+ document.getElementById('resultTitle').textContent='⚖️ انتهى التحقيق';
+ document.getElementById('resultName').textContent='مرحلة التصويت';
+ document.getElementById('resultText').textContent=
+ 'هذه نسخة تجريبية للواجهة. سنضيف التصويت وكشف القاتل الحقيقي في المرحلة التالية.';
+ show('result');
+}
+</script>
+</body>
+</html>
